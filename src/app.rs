@@ -1,3 +1,4 @@
+use crossterm::event::{self, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
@@ -52,8 +53,28 @@ impl App {
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> anyhow::Result<()> {
         while self.running {
             terminal.draw(|frame| self.draw(frame))?;
+            self.handle_events()?;
         }
         Ok(())
+    }
+
+    fn handle_events(&mut self) -> anyhow::Result<()> {
+        match event::read()? {
+            event::Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
+                if key_event.code == KeyCode::Char('c')
+                    && key_event.modifiers.contains(KeyModifiers::CONTROL)
+                {
+                    self.exit();
+                    return Ok(());
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn exit(&mut self) {
+        self.running = false
     }
 
     fn draw(&self, frame: &mut Frame) {
