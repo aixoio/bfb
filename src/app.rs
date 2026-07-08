@@ -86,7 +86,6 @@ impl App {
         let master = Layout::default()
             .direction(Direction::Vertical)
             .constraints([Constraint::Max(3), Constraint::Min(2)])
-            .margin(1)
             .split(frame.area());
 
         frame.render_widget(path_widget, master[0]);
