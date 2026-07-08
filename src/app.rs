@@ -1,10 +1,10 @@
-use crossterm::event::{self, KeyCode, KeyEventKind, KeyModifiers};
+use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     layout::{Constraint, Direction, Layout},
     style::Style,
     text::{Line, Span},
-    widgets::{Block, BorderType, List, ListItem},
+    widgets::{Block, BorderType, List, ListItem, ListState},
 };
 
 use crate::{app::ui::path_widget::PathWidget, files};
@@ -31,6 +31,7 @@ pub struct App {
     files: Vec<String>,
     folders: Vec<String>,
     state: AppState,
+    list_state: ListState,
 }
 
 impl App {
@@ -47,6 +48,7 @@ impl App {
             files: vec![],
             folders: vec![],
             state: AppState::Loading,
+            list_state: ListState::default().with_selected(Some(0)),
         }
     }
 
@@ -75,12 +77,19 @@ impl App {
 
     fn handle_events(&mut self) -> anyhow::Result<()> {
         match event::read()? {
-            event::Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
+            Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
                 if key_event.code == KeyCode::Char('c')
                     && key_event.modifiers.contains(KeyModifiers::CONTROL)
                 {
                     self.exit();
                     return Ok(());
+                }
+
+                match key_event.code {
+                    KeyCode::Up => self.list_state.select_previous(),
+                    KeyCode::Down => self.list_state.select_next(),
+
+                    _ => {}
                 }
             }
             _ => {}
@@ -92,7 +101,7 @@ impl App {
         self.running = false
     }
 
-    fn draw(&self, frame: &mut Frame) {
+    fn draw(&mut self, frame: &mut Frame) {
         let path_widget = PathWidget::build(self.path());
 
         let master = Layout::default()
@@ -136,9 +145,11 @@ impl App {
             }
         }
 
-        let files = List::new(files_list).block(files_block);
+        let files = List::new(files_list)
+            .block(files_block)
+            .highlight_style(Style::new().on_blue().black());
 
         frame.render_widget(&path_widget, master[0]);
-        frame.render_widget(&files, master[1]);
+        frame.render_stateful_widget(&files, master[1], &mut self.list_state);
     }
 }
