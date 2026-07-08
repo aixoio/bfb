@@ -1,3 +1,5 @@
+use ratatui::DefaultTerminal;
+
 mod ui;
 
 #[macro_export]
@@ -38,5 +40,9 @@ impl App {
             folders: vec![].into_boxed_slice(),
             state: AppState::Loading,
         }
+    }
+
+    pub fn run(&mut self, terminal: &mut DefaultTerminal) -> anyhow::Result<()> {
+        unimplemented!()
     }
 }
