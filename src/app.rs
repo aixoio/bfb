@@ -4,7 +4,7 @@ use ratatui::{
     layout::{Constraint, Direction, Layout},
     style::Style,
     text::{Line, Span},
-    widgets::{Block, BorderType, List, ListItem, ListState},
+    widgets::{Block, BorderType, List, ListItem, ListState, Padding},
 };
 
 use crate::{app::ui::path_widget::PathWidget, files};
@@ -119,7 +119,9 @@ impl App {
             .constraints([Constraint::Max(3), Constraint::Min(2)])
             .split(frame.area());
 
-        let files_block = Block::bordered().border_type(BorderType::Rounded);
+        let files_block = Block::bordered()
+            .padding(Padding::horizontal(1))
+            .border_type(BorderType::Rounded);
         let mut files_list = Vec::<ListItem>::new();
 
         files_list.push(ListItem::new(Line::from(Span::styled(
