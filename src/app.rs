@@ -1,11 +1,10 @@
 use crossterm::event::{self, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
-    buffer::Buffer,
-    layout::{Constraint, Direction, Layout, Rect},
-    style::{Style, Stylize},
-    text::Text,
-    widgets::{Block, BorderType, Borders, Paragraph, Widget},
+    layout::{Constraint, Direction, Layout},
+    style::Style,
+    text::{Line, Span},
+    widgets::{Block, BorderType, Paragraph},
 };
 
 mod ui;
@@ -78,19 +77,18 @@ impl App {
     }
 
     fn draw(&self, frame: &mut Frame) {
-        let path_widget = Paragraph::new(format!("path: {}", self.path()).magenta()).block(
-            Block::bordered()
-                .border_type(BorderType::Rounded)
-                .title("Path"),
-        );
+        let path_widget = Paragraph::new(Line::from(vec![
+            Span::styled("path:", Style::default().green()),
+            Span::raw(format!(" {}", self.path())),
+        ]))
+        .block(Block::bordered().border_type(BorderType::Rounded));
 
         let master = Layout::default()
             .direction(Direction::Vertical)
-            .constraints([Constraint::Max(1), Constraint::Min(2)])
+            .constraints([Constraint::Max(3), Constraint::Min(2)])
             .margin(1)
             .split(frame.area());
 
-        frame.render_widget(path_widget.clone(), master[0]);
-        frame.render_widget(path_widget, master[1]);
+        frame.render_widget(path_widget, master[0]);
     }
 }
