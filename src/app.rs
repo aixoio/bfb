@@ -2,6 +2,8 @@ use crossterm::event::{self, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     layout::{Constraint, Direction, Layout},
+    text::{Line, Span},
+    widgets::{Block, BorderType, List, ListItem},
 };
 
 use crate::app::ui::path_widget::PathWidget;
@@ -83,6 +85,31 @@ impl App {
             .constraints([Constraint::Max(3), Constraint::Min(2)])
             .split(frame.area());
 
+        let files_block = Block::bordered().border_type(BorderType::Rounded);
+        let mut files_list = Vec::<ListItem>::new();
+
+        files_list.push(ListItem::new(Line::from(Span::raw(format!(
+            "\u{f07b} {}",
+            ".."
+        )))));
+
+        for folder in self.folders() {
+            files_list.push(ListItem::new(Line::from(Span::raw(format!(
+                "\u{f07b} {}",
+                folder
+            )))));
+        }
+
+        for file in self.files() {
+            files_list.push(ListItem::new(Line::from(Span::raw(format!(
+                "\u{f15b} {}",
+                file
+            )))));
+        }
+
+        let files = List::new(files_list).block(files_block);
+
         frame.render_widget(&path_widget, master[0]);
+        frame.render_widget(&files, master[1]);
     }
 }
