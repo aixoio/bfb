@@ -68,6 +68,15 @@ impl App {
         Ok(())
     }
 
+    fn enter(&mut self) -> anyhow::Result<()> {
+        let path = &self.files_vec()[self.list_state.selected().unwrap_or(0)];
+        self.path = format!("{}{}/", self.path, path);
+
+        self.list_state.select(Some(0));
+
+        self.load()
+    }
+
     fn load(&mut self) -> anyhow::Result<()> {
         self.folders = files::folders(self.path())?;
         self.files = files::files(self.path())?;
@@ -88,6 +97,7 @@ impl App {
                 match key_event.code {
                     KeyCode::Up => self.list_state.select_previous(),
                     KeyCode::Down => self.list_state.select_next(),
+                    KeyCode::Enter => self.enter()?,
 
                     _ => {}
                 }
@@ -151,5 +161,14 @@ impl App {
 
         frame.render_widget(&path_widget, master[0]);
         frame.render_stateful_widget(&files, master[1], &mut self.list_state);
+    }
+
+    fn files_vec(&self) -> Vec<String> {
+        let mut files = vec![String::from("..")];
+
+        files.extend(self.folders().clone());
+        files.extend(self.files().clone());
+
+        files
     }
 }
