@@ -1,4 +1,11 @@
-use ratatui::DefaultTerminal;
+use ratatui::{
+    DefaultTerminal, Frame,
+    buffer::Buffer,
+    layout::{Constraint, Direction, Layout, Rect},
+    style::{Style, Stylize},
+    text::Text,
+    widgets::{Block, BorderType, Borders, Paragraph, Widget},
+};
 
 mod ui;
 
@@ -19,30 +26,50 @@ pub enum AppState {
 
 pub struct App {
     running: bool,
-    path: Box<str>,
-    files: Box<[Box<str>]>,
-    folders: Box<[Box<str>]>,
+    path: String,
+    files: Vec<String>,
+    folders: Vec<String>,
     state: AppState,
 }
 
 impl App {
     getter!(running, bool);
-    getter!(path, Box<str>);
-    getter!(files, Box<[Box<str>]>);
-    getter!(folders, Box<[Box<str>]>);
+    getter!(path, String);
+    getter!(files, Vec<String>);
+    getter!(folders, Vec<String>);
     getter!(state, AppState);
 
-    pub fn build(path: Box<str>) -> Self {
+    pub fn build(path: String) -> Self {
         App {
             running: true,
             path,
-            files: vec![].into_boxed_slice(),
-            folders: vec![].into_boxed_slice(),
+            files: vec![],
+            folders: vec![],
             state: AppState::Loading,
         }
     }
 
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> anyhow::Result<()> {
-        unimplemented!()
+        while self.running {
+            terminal.draw(|frame| self.draw(frame))?;
+        }
+        Ok(())
+    }
+
+    fn draw(&self, frame: &mut Frame) {
+        let path_widget = Paragraph::new(format!("path: {}", self.path()).magenta()).block(
+            Block::bordered()
+                .border_type(BorderType::Rounded)
+                .title("Path"),
+        );
+
+        let master = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([Constraint::Max(1), Constraint::Min(2)])
+            .margin(1)
+            .split(frame.area());
+
+        frame.render_widget(path_widget.clone(), master[0]);
+        frame.render_widget(path_widget, master[1]);
     }
 }
