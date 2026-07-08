@@ -163,11 +163,11 @@ impl App {
         frame.render_stateful_widget(&files, master[1], &mut self.list_state);
     }
 
-    fn files_vec(&self) -> Vec<String> {
-        let mut files = vec![String::from("..")];
+    fn files_vec(&self) -> Vec<&str> {
+        let mut files = vec![".."];
 
-        files.extend(self.folders().clone());
-        files.extend(self.files().clone());
+        files.extend(self.folders().iter().map(String::as_str));
+        files.extend(self.files().iter().map(String::as_str));
 
         files
     }
