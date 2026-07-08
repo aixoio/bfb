@@ -2,10 +2,9 @@ use crossterm::event::{self, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     layout::{Constraint, Direction, Layout},
-    style::Style,
-    text::{Line, Span},
-    widgets::{Block, BorderType, Paragraph},
 };
+
+use crate::app::ui::path_widget::PathWidget;
 
 mod ui;
 
@@ -77,17 +76,13 @@ impl App {
     }
 
     fn draw(&self, frame: &mut Frame) {
-        let path_widget = Paragraph::new(Line::from(vec![
-            Span::styled("path:", Style::default().green()),
-            Span::raw(format!(" {}", self.path())),
-        ]))
-        .block(Block::bordered().border_type(BorderType::Rounded));
+        let path_widget = PathWidget::build(self.path());
 
         let master = Layout::default()
             .direction(Direction::Vertical)
             .constraints([Constraint::Max(3), Constraint::Min(2)])
             .split(frame.area());
 
-        frame.render_widget(path_widget, master[0]);
+        frame.render_widget(&path_widget, master[0]);
     }
 }
