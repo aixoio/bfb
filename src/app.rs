@@ -1,3 +1,5 @@
+mod ui;
+
 #[macro_export]
 macro_rules! getter {
     ($name:ident, $type:ty) => {
