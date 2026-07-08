@@ -2,11 +2,12 @@ use crossterm::event::{self, KeyCode, KeyEventKind, KeyModifiers};
 use ratatui::{
     DefaultTerminal, Frame,
     layout::{Constraint, Direction, Layout},
+    style::Style,
     text::{Line, Span},
     widgets::{Block, BorderType, List, ListItem},
 };
 
-use crate::app::ui::path_widget::PathWidget;
+use crate::{app::ui::path_widget::PathWidget, files};
 
 mod ui;
 
@@ -21,7 +22,6 @@ macro_rules! getter {
 
 pub enum AppState {
     Browsing,
-    ExitConfirm,
     Loading,
 }
 
@@ -52,9 +52,24 @@ impl App {
 
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> anyhow::Result<()> {
         while self.running {
-            terminal.draw(|frame| self.draw(frame))?;
-            self.handle_events()?;
+            match self.state() {
+                AppState::Browsing => {
+                    terminal.draw(|frame| self.draw(frame))?;
+                    self.handle_events()?;
+                }
+                AppState::Loading => {
+                    self.load()?;
+                    self.state = AppState::Browsing;
+                }
+            }
         }
+        Ok(())
+    }
+
+    fn load(&mut self) -> anyhow::Result<()> {
+        self.folders = files::folders(self.path())?;
+        self.files = files::files(self.path())?;
+
         Ok(())
     }
 
@@ -88,23 +103,37 @@ impl App {
         let files_block = Block::bordered().border_type(BorderType::Rounded);
         let mut files_list = Vec::<ListItem>::new();
 
-        files_list.push(ListItem::new(Line::from(Span::raw(format!(
-            "\u{f07b} {}",
-            ".."
-        )))));
+        files_list.push(ListItem::new(Line::from(Span::styled(
+            format!("\u{f07b} {}", ".."),
+            Style::default().gray(),
+        ))));
 
         for folder in self.folders() {
-            files_list.push(ListItem::new(Line::from(Span::raw(format!(
-                "\u{f07b} {}",
-                folder
-            )))));
+            if folder.starts_with('.') {
+                files_list.push(ListItem::new(Line::from(Span::styled(
+                    format!("\u{f07b} {}", folder),
+                    Style::default().gray(),
+                ))));
+            } else {
+                files_list.push(ListItem::new(Line::from(Span::raw(format!(
+                    "\u{f07b} {}",
+                    folder
+                )))));
+            }
         }
 
         for file in self.files() {
-            files_list.push(ListItem::new(Line::from(Span::raw(format!(
-                "\u{f15b} {}",
-                file
-            )))));
+            if file.starts_with('.') {
+                files_list.push(ListItem::new(Line::from(Span::styled(
+                    format!("\u{f15b} {}", file),
+                    Style::default().gray(),
+                ))));
+            } else {
+                files_list.push(ListItem::new(Line::from(Span::raw(format!(
+                    "\u{f15b} {}",
+                    file
+                )))));
+            }
         }
 
         let files = List::new(files_list).block(files_block);
